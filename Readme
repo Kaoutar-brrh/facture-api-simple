@@ -1,0 +1,79 @@
+# Okayo Facture API
+
+API REST de gestion de factures — exercice technique Okayo.
+
+**Stack :** Java 17 · Spring Boot 3.2 · PostgreSQL · Docker
+
+---
+
+## Lancement
+
+> Prérequis : Docker Desktop installé
+
+```bash
+git clone https://github.com/Kaoutar-brrh/facture-api-simple.git
+cd facture-api-simple
+docker compose up --build
+```
+
+Attends le message `Started FactureApiApplication` puis ouvre :
+
+👉 **Swagger UI** → http://localhost:8080/swagger-ui.html
+
+Les données d'exemple (clients, produits, taux TVA) sont insérées automatiquement au démarrage.
+
+---
+
+## Endpoints
+
+| Méthode | URL | Description |
+|---------|-----|-------------|
+| `POST` | `/api/factures` | Créer une facture |
+| `GET` | `/api/factures/{id}` | Consulter une facture |
+| `GET` | `/api/clients` | Lister les clients |
+| `POST` | `/api/clients` | Créer un client |
+| `GET` | `/api/produits` | Lister le catalogue |
+| `GET` | `/api/tva` | Lister les taux TVA |
+
+---
+
+## Exemple — créer la facture de l'exercice
+
+**POST** `/api/factures`
+
+```json
+{
+  "reference": "2022-0025",
+  "dateFacture": "2018-07-26",
+  "dateEcheance": "2018-07-31",
+  "idClient": 1,
+  "lignes": [
+    { "idProduit": 3, "prixUnitaireHt": 70000.00, "quantite": 1, "tauxTva": 20.00 },
+    { "idProduit": 1, "prixUnitaireHt": 1500.00,  "quantite": 2, "tauxTva": 5.50  },
+    { "idProduit": 4, "prixUnitaireHt": 3000.00,  "quantite": 1, "tauxTva": 20.00 },
+    { "idProduit": 2, "prixUnitaireHt": 4000.00,  "quantite": 2, "tauxTva": 7.00  }
+  ]
+}
+```
+
+Résultat attendu : `totalHt: 84000` · `totalTtc: 99325`
+
+---
+
+## Choix techniques
+
+- **Snapshot sur les lignes** : au moment de la création, le prix et la désignation sont copiés dans la ligne de facture. Ainsi une facture ne change jamais, même si le catalogue évolue.
+- **TVA temporelle** : chaque taux a une date de début et de fin, ce qui permet de gérer les changements de taux dans le temps.
+
+---
+
+## Tests
+
+```bash
+mvn test
+```
+
+3 cas testés dans `FactureServiceTest.java` :
+- Calcul des totaux HT / TVA / TTC
+- Rejet d'une référence en doublon
+- Snapshot : la désignation reste identique même si le produit est modifié après la facturation

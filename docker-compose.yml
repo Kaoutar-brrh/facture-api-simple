@@ -1,0 +1,30 @@
+services:
+
+  # Base de données PostgreSQL
+  db:
+    image: postgres:16-alpine
+    container_name: okayo_db
+    environment:
+      POSTGRES_DB: okayo_factures
+      POSTGRES_USER: okayo
+      POSTGRES_PASSWORD: changeme123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Application Spring Boot
+  app:
+    build: .
+    container_name: okayo_app
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/okayo_factures
+      SPRING_DATASOURCE_USERNAME: okayo
+      SPRING_DATASOURCE_PASSWORD: changeme123
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
